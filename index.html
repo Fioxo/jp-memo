@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>日本語メモ — デザイン & 生活</title>
+  <link rel="icon" href="assets/icon_256.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icon_ios_180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="日本語メモ" />
+  <meta name="theme-color" content="#f2f2f7" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="assets/icon_256.png" alt="日本語メモ" />
+      <div>
+        <div class="brand-title">日本語メモ</div>
+        <div class="brand-sub">デザイン & 生活</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="backBtn" class="ghost-btn hidden">← ホーム</button>
+      <button id="themeBtn" class="ghost-btn" title="テーマ切替">🌙</button>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ===== HOME ===== -->
+    <section id="home" class="view">
+      <div class="stats-row" id="statsRow"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <img src="assets/empty.png" alt="" class="empty-illus" />
+        <div class="empty-text">条件に合う単語がありません<br>単語帳やフィルターを見直してください</div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">単語帳を選ぶ</h2>
+        <div id="deckList" class="deck-list"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">絞り込み（JLPT・品詞）</h2>
+        <div class="filter-row">
+          <span class="filter-label">JLPT</span>
+          <div class="chip-row" id="jlptChips">
+            <button class="chip on" data-lvl="N5">N5</button>
+            <button class="chip on" data-lvl="N4">N4</button>
+            <button class="chip on" data-lvl="N3">N3</button>
+            <button class="chip on" data-lvl="N2">N2</button>
+            <button class="chip on" data-lvl="N1">N1</button>
+            <button class="chip on" data-lvl="専門">専門</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">品詞</span>
+          <select id="posSelect" class="pos-select">
+            <option value="all">すべて</option>
+            <option value="名詞">名詞</option>
+            <option value="する動詞">する動詞</option>
+            <option value="動詞">動詞</option>
+            <option value="形容詞">形容詞</option>
+            <option value="副詞">副詞</option>
+            <option value="カタカナ語">カタカナ語</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">学習モード</h2>
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode-card selected" data-mode="flash">
+            <span class="mode-ico">🗂️</span>
+            <span class="mode-name">フラッシュカード</span>
+            <span class="mode-desc">間隔反復（SRS）で暗記</span>
+          </button>
+          <button class="mode-card" data-mode="quiz">
+            <span class="mode-ico">✅</span>
+            <span class="mode-name">4択クイズ</span>
+            <span class="mode-desc">意味を選んで即判定</span>
+          </button>
+          <button class="mode-card" data-mode="type">
+            <span class="mode-ico">⌨️</span>
+            <span class="mode-name">タイピング</span>
+            <span class="mode-desc">読み（かな）を入力</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="startBtn" class="primary-btn big">学習を始める</button>
+      <p class="hint">データは <code>data/</code> フォルダの JSON / CSV を編集すれば差し替えできます。</p>
+    </section>
+
+    <!-- ===== FLASHCARD ===== -->
+    <section id="flashView" class="view hidden">
+      <div class="session-bar">
+        <div class="progress-track"><div id="flashProgress" class="progress-fill"></div></div>
+        <div id="flashCount" class="session-count"></div>
+      </div>
+      <div class="card" id="flashCard">
+        <button class="speak-btn" id="flashSpeak" title="発音">🔊</button>
+        <div class="card-cat" id="flashCat"></div>
+        <div class="card-jp" id="flashJp"></div>
+        <div class="card-back hidden" id="flashBack">
+          <div class="card-kana" id="flashKana"></div>
+          <div class="card-meaning" id="flashMeaning"></div>
+          <div class="card-example" id="flashExample"></div>
+          <div class="card-example-mean" id="flashExampleMean"></div>
+        </div>
+      </div>
+      <div class="controls" id="flashControls">
+        <button id="revealBtn" class="primary-btn big">答えを見る <kbd>Space</kbd></button>
+      </div>
+      <div class="grade-row hidden" id="gradeRow">
+        <button class="grade-btn again" data-grade="again">もう一度<span class="k">1</span></button>
+        <button class="grade-btn hard" data-grade="hard">難しい<span class="k">2</span></button>
+        <button class="grade-btn good" data-grade="good">できた<span class="k">3</span></button>
+        <button class="grade-btn easy" data-grade="easy">簡単<span class="k">4</span></button>
+      </div>
+    </section>
+
+    <!-- ===== QUIZ ===== -->
+    <section id="quizView" class="view hidden">
+      <div class="session-bar">
+        <div class="progress-track"><div id="quizProgress" class="progress-fill"></div></div>
+        <div id="quizCount" class="session-count"></div>
+      </div>
+      <div class="card quiz-card">
+        <button class="speak-btn" id="quizSpeak" title="発音">🔊</button>
+        <div class="card-cat" id="quizCat"></div>
+        <div class="quiz-prompt-label">意味は？</div>
+        <div class="card-jp" id="quizJp"></div>
+        <div class="card-kana small" id="quizKana"></div>
+      </div>
+      <div class="choices" id="quizChoices"></div>
+      <div class="controls">
+        <button id="quizNext" class="primary-btn big hidden">次へ <kbd>Enter</kbd></button>
+      </div>
+    </section>
+
+    <!-- ===== TYPING ===== -->
+    <section id="typeView" class="view hidden">
+      <div class="session-bar">
+        <div class="progress-track"><div id="typeProgress" class="progress-fill"></div></div>
+        <div id="typeCount" class="session-count"></div>
+      </div>
+      <div class="card">
+        <button class="speak-btn" id="typeSpeak" title="発音">🔊</button>
+        <div class="card-cat" id="typeCat"></div>
+        <div class="card-jp" id="typeJp"></div>
+        <div class="card-meaning" id="typeMeaning"></div>
+        <div class="type-input-row">
+          <input id="typeInput" class="type-input" type="text" autocomplete="off"
+                 autocapitalize="off" spellcheck="false" placeholder="読み（ひらがな）を入力…" />
+        </div>
+        <div class="type-feedback hidden" id="typeFeedback"></div>
+      </div>
+      <div class="controls">
+        <button id="typeCheck" class="primary-btn big">答え合わせ <kbd>Enter</kbd></button>
+        <button id="typeNext" class="primary-btn big hidden">次へ <kbd>Enter</kbd></button>
+      </div>
+    </section>
+
+    <!-- ===== DONE ===== -->
+    <section id="doneView" class="view hidden">
+      <div class="done-card">
+        <img class="done-illus" src="assets/done.png" alt="" />
+        <h2>おつかれさま！</h2>
+        <p id="doneSummary" class="done-summary"></p>
+        <div class="done-actions">
+          <button id="doneAgain" class="primary-btn">もう一度</button>
+          <button id="doneHome" class="ghost-btn">ホームへ</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="splash">
+    <img src="assets/welcome.png" class="splash-illus" alt="" />
+    <div class="splash-title">日本語メモ</div>
+    <div class="splash-sub">デザイン & 生活 · JLPT</div>
+  </div>
+
+  <script src="api-shim.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+
+</body>
+</html>
